@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0C0A00">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NIMatrix">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>NIMatrix</title>
+<style>
+@font-face { font-family: 'JBM'; src: url('fonts/JetBrainsMono-Regular.woff2') format('woff2'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'JBM'; src: url('fonts/JetBrainsMono-Bold.woff2') format('woff2'); font-weight: 700; font-display: block; }
+@font-face { font-family: 'Audiowide'; src: url('fonts/Audiowide-Regular.ttf') format('truetype'); font-display: block; }
+:root {
+  --carbon: #0C0A00; --panel: #15120a; --panel2: #1b170d; --rule: #2c2617; --bone: #d4cab2; --dim: #8a8070;
+  --copper: #6b4a26; --copper-lit: #e0913f; --radium: #c9ff9c; --led-g: #3dff7a; --led-b: #3aa6ff;
+  --amber: #ffb02e; --red: #ff4b3a; --tape: #1a1a1a;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--carbon); color: var(--bone); font-family: 'JBM', ui-monospace, monospace;
+  font-size: 11px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#app { max-width: 560px; margin: 0 auto; }
+.eng { text-shadow: 0 1px 0 rgba(0,0,0,.9), 0 -1px 0 rgba(255,240,210,.07); letter-spacing: .06em; text-transform: uppercase; }
+button { font: inherit; color: var(--bone); background: #211c12; border: 1px solid #3a321f; border-radius: 3px; padding: 6px 8px;
+  text-transform: uppercase; letter-spacing: .06em; touch-action: manipulation; }
+button:active { background: #2e2717; }
+select { font: inherit; color: var(--bone); background: #100d05; border: 1px solid #3a321f; border-radius: 2px; padding: 4px 4px;
+  font-size: 11px; max-width: 100%; -webkit-appearance: none; appearance: none; text-transform: uppercase; }
+/* ---------- header */
+#hdr { position: sticky; top: 0; z-index: 20; background: var(--carbon); border-bottom: 1px solid var(--rule); padding: 6px 8px 4px; }
+.row { display: flex; align-items: center; gap: 6px; }
+.brand { font-family: 'Audiowide', sans-serif; font-size: 19px; letter-spacing: .02em; color: var(--bone); margin-right: auto; line-height: 1; }
+.brand small { font-family: 'JBM'; font-size: 8px; color: var(--dim); letter-spacing: .14em; margin-left: 6px; vertical-align: middle; }
+.led { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #241f14; border: 1px solid #000;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); vertical-align: middle; flex: none; }
+.led.on-g { background: var(--led-g); box-shadow: 0 0 6px 1px rgba(61,255,122,.55); }
+.led.on-b { background: var(--led-b); box-shadow: 0 0 6px 1px rgba(58,166,255,.6); }
+.led.on-r { background: var(--red); box-shadow: 0 0 7px 1px rgba(255,75,58,.65); }
+.led.on-a { background: var(--amber); box-shadow: 0 0 6px 1px rgba(255,176,46,.55); }
+#power.on { border-color: #2f6b3f; }
+#rec.on { border-color: #8a2a20; background: #2a1310; }
+#recTime { min-width: 44px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
+#rhoRow { margin-top: 6px; }
+#rhoCv { flex: 1; height: 18px; min-width: 0; }
+#rhoVal { width: 58px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+#rhoFlag { font-size: 8px; color: var(--amber); height: 10px; margin-top: 1px; letter-spacing: .08em; text-align: right; }
+#globals { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 2px; }
+.meters { display: grid; grid-template-columns: auto 1fr; gap: 2px 4px; align-items: center; font-size: 8px; color: var(--dim); width: 112px; }
+.meters canvas { width: 100%; height: 6px; }
+#readout { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 8px); transform: translateX(-50%); z-index: 50; background: #000;
+  border: 1px solid var(--copper-lit); color: var(--radium); padding: 6px 10px; font-size: 13px; border-radius: 3px; pointer-events: none;
+  opacity: 0; transition: opacity .15s; white-space: nowrap; }
+#readout.show { opacity: 1; transition: none; }
+/* ---------- tabs */
+#tabs { display: flex; gap: 0; margin-top: 6px; }
+#tabs button { flex: 1; border-radius: 0; border-right-width: 0; padding: 7px 0; font-size: 10px; background: #120f07; color: var(--dim); }
+#tabs button:last-child { border-right-width: 1px; }
+#tabs button.sel { background: #231d10; color: var(--bone); box-shadow: inset 0 -2px 0 var(--led-b); }
+.page { display: none; padding: 8px 6px 80px; }
+.page.sel { display: block; }
+/* ---------- panels */
+.panel { position: relative; background: var(--panel); border: 1px solid var(--rule); border-radius: 3px; padding: 18px 8px 10px; margin-bottom: 10px; }
+.screw { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #2b2618; border: 1px solid #000; }
+.screw::after { content: ''; position: absolute; left: 1px; right: 1px; top: 3px; height: 1px; background: #0b0903; transform: rotate(var(--r, 20deg)); }
+.dymo { position: absolute; top: -7px; left: 12px; background: var(--tape); color: #f2efe8; font-family: 'JBM'; font-weight: 700; font-size: 9px;
+  letter-spacing: .16em; padding: 2px 6px 1px; border-radius: 1px; box-shadow: 0 1px 0 #000, inset 0 1px 0 rgba(255,255,255,.08);
+  transform: rotate(var(--r, -0.6deg)); text-shadow: 0 1px 0 rgba(0,0,0,.7); }
+.dymo.red { background: #6e1a14; } .dymo.blue { background: #13324f; }
+.refdes { position: absolute; font-size: 7px; color: #5e5546; letter-spacing: .08em; }
+/* ---------- controls */
+.ctl { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
+.ctl canvas.knob { touch-action: none; display: block; }
+.ctl .lbl { font-size: 8.5px; color: var(--bone); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ctl .val { font-size: 8px; color: var(--dim); height: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tog { display: flex; align-items: center; gap: 4px; padding: 5px 6px; font-size: 9px; }
+.tog .led { width: 7px; height: 7px; }
+.grid { display: grid; gap: 6px 2px; }
+.g2 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+.selctl { display: flex; flex-direction: column; gap: 2px; font-size: 8.5px; min-width: 0; }
+.selctl select { width: 100%; }
+/* ---------- board */
+#strips { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 2px 6px; -webkit-overflow-scrolling: touch; }
+#strips::-webkit-scrollbar { height: 3px; } #strips::-webkit-scrollbar-thumb { background: var(--copper); }
+.strip { flex: none; width: 124px; scroll-snap-align: start; padding-top: 22px; margin-bottom: 0; }
+.strip .chled { position: absolute; top: 5px; right: 8px; }
+.stripnav { display: flex; gap: 3px; flex-wrap: wrap; }
+.stripnav button { padding: 4px 6px; font-size: 9px; }
+/* ---------- matrix */
+#cellGrid { display: grid; grid-template-columns: 22px repeat(4, 1fr); gap: 2px; align-items: center; }
+#cellGrid .hd { font-size: 8px; color: var(--dim); text-align: center; }
+.seg { display: flex; }
+.seg button { flex: 1; border-radius: 0; padding: 5px 0; font-size: 9px; color: var(--dim); background: #120f07; }
+.seg button.sel { color: var(--bone); background: #262011; box-shadow: inset 0 -2px 0 var(--led-g); }
+#nodeMeters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+.nm { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 8px; color: var(--dim); }
+.nm canvas { width: 100%; height: 6px; }
+.hidden { display: none !important; }
+/* ---------- patch */
+.prow { display: grid; grid-template-columns: 16px 1fr 34px 1fr 40px 34px; gap: 4px; align-items: center; padding: 4px 0; border-bottom: 1px dashed #241f12; }
+.prow .num { font-size: 8px; color: var(--dim); }
+.prow canvas.trace { width: 34px; height: 16px; }
+.prow .tog { padding: 4px 3px; justify-content: center; }
+/* ---------- play */
+#xy { width: 100%; aspect-ratio: 1 / 1; touch-action: none; display: block; border: 1px solid var(--rule); background: #0a0800; }
+.btnrow { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.btnrow button { flex: 1; }
+/* ---------- takes / settings */
+.take { display: grid; grid-template-columns: 1fr auto auto auto; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px dashed #241f12; font-size: 10px; }
+.take .nm2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note { color: var(--dim); font-size: 9.5px; line-height: 1.45; margin: 6px 0 0; text-transform: none; letter-spacing: 0; }
+.big { font-size: 12px; padding: 10px; }
+input[type=file] { display: none; }
+#startCover { position: fixed; inset: 0; z-index: 60; background: rgba(12,10,0,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+#startCover .brand { margin: 0; font-size: 34px; }
+#startCover button { font-size: 14px; padding: 14px 28px; border-color: var(--copper-lit); }
+#startCover p { color: var(--dim); max-width: 280px; text-align: center; line-height: 1.5; font-size: 10px; margin: 0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hdr">
+    <div class="row">
+      <div class="brand">NIMatrix<small>DISTROSP / WEB</small></div>
+      <button id="power" class="tog eng"><span class="led" id="powerLed"></span>Audio</button>
+      <button id="rec" class="tog eng"><span class="led" id="recLed"></span>Rec</button>
+      <span id="recTime">--:--</span>
+    </div>
+    <div class="row" id="rhoRow">
+      <span class="eng" style="font-size:9px;color:var(--dim)">rho</span>
+      <canvas id="rhoCv"></canvas>
+      <span id="rhoVal">0.000</span>
+    </div>
+    <div id="rhoFlag" class="eng"></div>
+    <div id="globals"></div>
+    <div id="tabs">
+      <button data-p="board" class="eng sel">Board</button>
+      <button data-p="matrix" class="eng">Matrix</button>
+      <button data-p="patch" class="eng">Patch</button>
+      <button data-p="play" class="eng">Play</button>
+      <button data-p="set" class="eng">Setup</button>
+    </div>
+  </div>
+
+  <section class="page sel" id="pg-board">
+    <div class="stripnav" id="stripNav"></div>
+    <div id="strips"></div>
+  </section>
+
+  <section class="page" id="pg-matrix">
+    <div class="panel" id="mxMaster"><span class="dymo blue">Matrix</span></div>
+    <div class="panel"><span class="dymo">Cells</span>
+      <div class="seg" style="margin-bottom:6px"><button id="gridGain" class="eng sel">Gain</button><button id="gridDelay" class="eng">Delay ms</button></div>
+      <div id="cellGrid"></div>
+      <p class="note">Row = node being fed. Column = node it reads from. Delays bend smoothly (120 ms glide), so sweeping one plays like tape.</p>
+    </div>
+    <div class="panel"><span class="dymo red">Nodes</span>
+      <div class="seg" id="nodeTabs"></div>
+      <div id="nodePanels"></div>
+      <div id="nodeMeters"></div>
+    </div>
+  </section>
+
+  <section class="page" id="pg-patch">
+    <div class="panel"><span class="dymo">Patchbay</span>
+      <div id="patchRows"></div>
+      <p class="note">Every cable reads the previous sample of its source, so any loop is legal. FX Out is tapped before FX Return, so it works with RETURN at zero.</p>
+    </div>
+  </section>
+
+  <section class="page" id="pg-play">
+    <div class="panel"><span class="dymo blue">XY</span>
+      <div class="grid g2" style="margin-bottom:6px">
+        <label class="selctl eng">X<select id="xyX"></select></label>
+        <label class="selctl eng">Y<select id="xyY"></select></label>
+      </div>
+      <canvas id="xy"></canvas>
+      <div class="btnrow">
+        <button id="excite2" class="eng big">Excite</button>
+        <button id="panic2" class="eng big">Panic</button>
+      </div>
+    </div>
+    <div class="panel"><span class="dymo">Morph</span>
+      <div class="btnrow" style="margin-top:0">
+        <button id="snapA" class="eng">Store A</button><button id="snapB" class="eng">Store B</button>
+      </div>
+      <div id="morphKnob" style="display:flex;justify-content:center;margin-top:8px"></div>
+      <p class="note">Store two states, then turn MORPH to glide every knob between them. Menus and switches flip at the halfway point.</p>
+    </div>
+    <div class="panel"><span class="dymo red">Mutate</span>
+      <div id="mutateKnob" style="display:flex;justify-content:center"></div>
+      <div class="btnrow"><button id="mutate" class="eng">Mutate</button><button id="undo" class="eng">Undo</button></div>
+      <p class="note">Nudges every knob by a random amount. Undo steps back one mutation.</p>
+    </div>
+  </section>
+
+  <section class="page" id="pg-set">
+    <div class="panel"><span class="dymo red">Takes</span>
+      <div id="takes"><p class="note">No recordings yet. Tap REC at the top. Takes are 24-bit WAV at the phone's sample rate.</p></div>
+    </div>
+    <div class="panel"><span class="dymo blue">Input</span>
+      <div class="btnrow" style="margin-top:0">
+        <button id="micBtn" class="tog eng"><span class="led" id="micLed"></span>Mic</button>
+        <button id="fileBtn" class="eng">Load file</button>
+        <button id="filePlay" class="tog eng"><span class="led" id="fileLed"></span>Loop file</button>
+      </div>
+      <input type="file" id="fileIn" accept="audio/*">
+      <div id="fileName" class="note">No file loaded.</div>
+      <div id="inGainCtl" style="display:flex;justify-content:center;margin-top:6px"></div>
+      <p class="note">Input enters the matrix through each node's EXT IN knob (Matrix page), exactly like the plugin's sidechain. To put it on the board, give a node EXT IN with its row of cells at zero and cable that Node Out to a channel. With the mic on and the speaker playing, the room becomes part of the loop. Use headphones unless that's what you want.</p>
+    </div>
+    <div class="panel"><span class="dymo">Presets</span>
+      <label class="selctl eng">Preset<select id="presetSel"></select></label>
+      <div class="btnrow"><button id="presetLoad" class="eng">Load</button><button id="presetSave" class="eng">Save as</button><button id="presetDel" class="eng">Delete</button></div>
+    </div>
+    <div class="panel"><span class="dymo">Engine</span>
+      <div id="engineCtls" class="grid g3"></div>
+      <div class="row" style="margin-top:8px"><span class="eng" style="font-size:9px">CPU</span><span class="led" id="cpuLed"></span><span id="cpuVal" style="color:var(--dim)">--</span></div>
+      <p class="note">This is the plugin's own DSP compiled to WebAssembly. Oversampling runs it at 1x, 2x, 4x or 8x the phone's rate; the plugin always runs at 8x, so 8x is the exact sound. Each step down halves the CPU. If the CPU light goes red or it crackles, step down. 1x audibly retunes the board (the one-sample loop break gets 8 times longer).</p>
+      <div class="btnrow"><button id="wakeBtn" class="tog eng"><span class="led" id="wakeLed"></span>Keep screen on</button></div>
+      <p class="note">iPhone stops web audio when the screen locks or you switch apps, so keep it on for long takes. The ringer switch doesn't mute this app on iOS 17 and later.</p>
+    </div>
+  </section>
+</div>
+<div id="readout"></div>
+<div id="startCover">
+  <div class="brand">NIMatrix</div>
+  <button id="startBtn" class="eng">Power on</button>
+  <p>No-input mixer board plus a 4-node nonlinear feedback matrix. Turn your volume down first: feedback instruments start loud.</p>
+</div>
+<script src="params.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

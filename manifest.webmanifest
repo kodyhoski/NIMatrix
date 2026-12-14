@@ -1,0 +1,16 @@
+{
+  "name": "NIMatrix",
+  "short_name": "NIMatrix",
+  "description": "No-input mixer board plus a 4-node nonlinear feedback matrix, with recording.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0C0A00",
+  "theme_color": "#0C0A00",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
